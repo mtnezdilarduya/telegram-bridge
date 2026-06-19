@@ -28,17 +28,35 @@ API_HASH         = os.environ["TG_API_HASH"]
 N8N_WEBHOOK_URL  = os.environ["N8N_WEBHOOK_URL"]
 FACILITY_BOT_ID  = int(os.environ.get("FACILITY_BOT_ID") or "0")  # 0 = sin filtro de remitente
 
-TARGET_PHRASES = [
-    "Alguien se ha desapuntado",
-    "Sábado Escuela 09:00 a 11:00",
-    "Quedan plazas libres",
+# Cada grupo es un formato de mensaje. Un mensaje dispara el webhook si
+# coincide con CUALQUIER grupo (OR), y dentro de un grupo deben aparecer
+# TODAS las frases (AND). Así soportamos varios formatos del bot a la vez.
+TARGET_PATTERNS = [
+    # Mensaje ANTIGUO
+    [
+        "Alguien se ha desapuntado",
+        "Sábado Escuela 09:00 a 11:00",
+        "Quedan plazas libres",
+    ],
+    # Mensaje NUEVO (bot "fuencabot"). "Sábado Escuela" y el horario van en
+    # líneas separadas, por eso se buscan como frases independientes. Se omite
+    # la fecha porque cambia cada semana.
+    [
+        "plazas libres",
+        "CEIP Felipe II",
+        "Sábado Escuela",
+        "09:00 a 11:00",
+    ],
 ]
 
 client = TelegramClient("/data/session", API_ID, API_HASH)
 
 
 def matches_target(text: str) -> bool:
-    return all(phrase in text for phrase in TARGET_PHRASES)
+    return any(
+        all(phrase in text for phrase in group)
+        for group in TARGET_PATTERNS
+    )
 
 
 @client.on(events.NewMessage(incoming=True))
