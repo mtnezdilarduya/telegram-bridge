@@ -13,7 +13,7 @@ Designed to run as a Docker container on the same host as a self-hosted n8n inst
 
 - Runs as a Docker container
 - Uses [Telethon](https://github.com/LonamiWebs/Telethon) (MTProto) to listen to your **personal** Telegram account — not a bot token
-- When an incoming message matches all configured `TARGET_PHRASES`, POSTs to `N8N_WEBHOOK_URL`
+- When an incoming message matches any of the configured `TARGET_PATTERNS`, POSTs to `N8N_WEBHOOK_URL`
 - Optionally filters by sender ID (`FACILITY_BOT_ID`) to avoid false positives
 
 ## Requirements
@@ -77,16 +77,25 @@ docker compose up -d
 
 ## Customising the trigger
 
-Edit `TARGET_PHRASES` in `monitor.py` to match whatever message text should trigger your webhook:
+Edit `TARGET_PATTERNS` in `monitor.py` to match whatever message text should trigger your webhook. Each pattern is a group of phrases. A message triggers if it matches **any** group (OR), and within a group **all** phrases must be present (AND). This lets you support several message formats at once:
 
 ```python
-TARGET_PHRASES = [
-    "phrase one",
-    "phrase two",
+TARGET_PATTERNS = [
+    # Format A
+    [
+        "phrase one",
+        "phrase two",
+    ],
+    # Format B
+    [
+        "another phrase",
+        "yet another",
+    ],
 ]
 ```
 
-All phrases must be present in the message for it to trigger.
+Pick phrases that are stable across notifications (avoid dates or other values
+that change each time) and that uniquely identify the event you care about.
 
 ## Project structure
 
