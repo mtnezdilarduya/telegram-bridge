@@ -40,10 +40,19 @@ TARGET_PATTERNS = [
     ],
     # Mensaje NUEVO (bot "fuencabot"). "Sábado Escuela" y el horario van en
     # líneas separadas, por eso se buscan como frases independientes. Se omite
-    # la fecha porque cambia cada semana.
+    # la fecha porque cambia cada semana. La ubicación/programa varía por
+    # temporada, así que hay un grupo por cada etiqueta conocida (todos anclan
+    # el turno Sábado 09:00 a 11:00).
     [
         "plazas libres",
         "CEIP Felipe II",
+        "Sábado Escuela",
+        "09:00 a 11:00",
+    ],
+    # Mensaje NUEVO — programación de verano ("Pretemporada Julio").
+    [
+        "plazas libres",
+        "Pretemporada Julio",
         "Sábado Escuela",
         "09:00 a 11:00",
     ],
