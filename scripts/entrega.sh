@@ -1,5 +1,5 @@
 #!/bin/bash
-# despliega.sh — el pipeline de entrega de telegram-bridge, de una pieza y para el LXC 103.
+# entrega.sh — el pipeline de entrega de telegram-bridge, de una pieza y para el LXC 103.
 #
 # QUÉ ES DISTINTO AQUÍ: este servicio **no tiene puerto HTTP**. Es un userbot que se conecta a Telegram y
 # dispara webhooks de n8n; no escucha en ninguna parte, así que la comprobación de «¿responde 200?» que usan
@@ -17,9 +17,9 @@
 # `despliega_telegram_bridge.sh` del arnés, que entra y llama a este.
 #
 # Uso:
-#   ./scripts/despliega.sh              despliega de verdad
-#   ./scripts/despliega.sh --seco       enseña qué haría, sin tocar nada
-#   ./scripts/despliega.sh --rama main  despliega otra rama (por defecto `main`)
+#   ./scripts/entrega.sh              despliega de verdad
+#   ./scripts/entrega.sh --seco       enseña qué haría, sin tocar nada
+#   ./scripts/entrega.sh --rama main  despliega otra rama (por defecto `main`)
 #
 # Sale 0 = desplegado y comprobado · 1 = falló y NO está desplegado · 2 = no se pudo ni empezar.
 set -uo pipefail
