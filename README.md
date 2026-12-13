@@ -74,28 +74,31 @@ docker compose up -d
 | `TG_API_HASH` | yes | Telegram API Hash from my.telegram.org |
 | `N8N_WEBHOOK_URL` | yes | Full URL of the n8n webhook to trigger |
 | `FACILITY_BOT_ID` | no | Numeric Telegram ID of the expected sender. Forward a message from them to @userinfobot to get it. Leave empty to match any sender. |
+| `TT_TARGETS` | no | Which training slot triggers the webhook, as JSON on one line. Empty = the defaults inside `monitor.py`. |
 
 ## Customising the trigger
 
-Edit `TARGET_PATTERNS` in `monitor.py` to match whatever message text should trigger your webhook. Each pattern is a group of phrases. A message triggers if it matches **any** group (OR), and within a group **all** phrases must be present (AND). This lets you support several message formats at once:
+The slot you are chasing lives in **one place**: `TT_TARGETS` in `.env` (or
+`DEFAULT_TARGET_PATTERNS` in `monitor.py` if you prefer it in code). It is a list of
+groups of phrases. A message triggers the webhook if it matches **any** group (OR), and
+within a group **all** phrases must be present (AND) — that way you can support several
+message formats at once.
 
-```python
-TARGET_PATTERNS = [
-    # Format A
-    [
-        "phrase one",
-        "phrase two",
-    ],
-    # Format B
-    [
-        "another phrase",
-        "yet another",
-    ],
-]
+```bash
+# .env  — Sunday 20:00
+TT_TARGETS='[["plazas libres","Domingo","20:00 a 22:00"]]'
+
+# several formats at once
+TT_TARGETS='[["plazas libres","Domingo","20:00 a 22:00"],["plazas libres","Domingo","20:00"]]'
 ```
 
-Pick phrases that are stable across notifications (avoid dates or other values
-that change each time) and that uniquely identify the event you care about.
+Pick phrases that are stable across notifications (avoid dates or other values that change
+each time) and that uniquely identify the slot. After editing `.env`:
+
+```bash
+docker compose up -d --force-recreate   # el contenedor lee el .env al arrancar
+docker compose logs --tail=20           # debe decir: TT_TARGETS cargado del entorno: N grupo(s)
+```
 
 ## Project structure
 
