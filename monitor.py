@@ -68,6 +68,13 @@ def cargar_patrones():
 
 TARGET_PATTERNS = cargar_patrones()
 
+# Chats donde se aceptan los avisos (ids separados por comas). Vacío = cualquier
+# chat, que es peligroso: un mensaje humano que mencione las mismas frases
+# (p. ej. hablando del turno en otro grupo) dispararía una reserva de verdad.
+TT_CHATS = [
+    int(x) for x in os.environ.get("TT_CHATS", "").replace(" ", "").split(",") if x
+]
+
 client = TelegramClient("/data/session", API_ID, API_HASH)
 
 
@@ -90,11 +97,16 @@ async def handler(event):
     if grupo is None:
         return
 
+    if TT_CHATS and event.chat_id not in TT_CHATS:
+        log.debug("Ignorado: chat %s fuera de TT_CHATS", event.chat_id)
+        return
+
     if FACILITY_BOT_ID and event.sender_id != FACILITY_BOT_ID:
         log.info("Mensaje coincide pero remitente %s != %s esperado", event.sender_id, FACILITY_BOT_ID)
         return
 
-    log.info("¡Plaza libre detectada! Disparando webhook de n8n... (grupo: %s)", grupo)
+    log.info("¡Plaza libre detectada! Disparando webhook de n8n... (chat %s, remitente %s, grupo %s)",
+             event.chat_id, event.sender_id, grupo)
     try:
         async with aiohttp.ClientSession() as session:
             async with session.post(N8N_WEBHOOK_URL, json={
